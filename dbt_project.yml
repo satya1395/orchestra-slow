@@ -1,0 +1,31 @@
+# Orchestra cancellation/in-flight fixture project.
+#
+# Sibling of orchestra-smoke, same design philosophy, opposite job: this
+# project must take a predictable, several-minute amount of wall time inside
+# ONE clearly named model, so Orchestra's cancellation flow and in-flight run
+# states can be exercised against something that stays running long enough to
+# interact with, then finishes cleanly if left alone.
+#
+# Specifically absent, for the same reasons as orchestra-smoke:
+#   * no packages.yml — a package's `require-dbt-version` is resolved from the
+#     hub at `dbt deps` time, so a project with dependencies can start failing
+#     on a commit that has not changed. Nothing here to resolve.
+#   * no `require-dbt-version` here either, so a runner image upgrade cannot
+#     strand it.
+#   * no sources — a source needs rows already in the warehouse. The seed
+#     carries its own data, so this builds against a completely empty
+#     database.
+name: orchestra_slow
+version: "1.0.0"
+config-version: 2
+
+# The runner reads this to name the profile it generates (see
+# `read_profile_name` in entrypoint.sh); it does not have to be "orchestra".
+profile: orchestra_slow
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  orchestra_slow:
+    +materialized: table

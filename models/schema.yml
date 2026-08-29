@@ -1,0 +1,21 @@
+version: 2
+
+# Only dbt's built-in generic tests, same as orchestra-smoke and
+# orchestra-fail. Deliberately few and cheap: this project's cost is meant to
+# live entirely in the_slow_model's runtime, not in test execution.
+models:
+  - name: stg_widgets
+    description: One row per widget, renamed off the seed.
+    columns:
+      - name: widget_id
+        tests: [unique, not_null]
+
+  - name: the_slow_model
+    description: >
+      The model this project exists to build. Takes ~150 seconds
+      (see the_slow_model.sql) before it returns any rows. See README.md.
+    columns:
+      - name: widget_id
+        tests: [unique, not_null]
+      - name: slept
+        tests: [not_null]
